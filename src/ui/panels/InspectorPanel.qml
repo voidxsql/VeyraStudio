@@ -1031,70 +1031,70 @@ Rectangle {
                                     ? Qt.rgba(0.98, 0.72, 0.25, 1) : Qt.rgba(0.36, 0.78, 0.98, 1)
                             ctx.fill()
                         }
-                    }
-                }
 
-                MouseArea {
-                    id: speedCurveMouse
-                    anchors.fill: speedCurveCanvas
-                    hoverEnabled: true
-                    property int selectedPoint: -1
-                    property int dragIndex: -1
-                    property bool dragging: false
-                    property var dragPoints: []
+                    MouseArea {
+                        id: speedCurveMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        property int selectedPoint: -1
+                        property int dragIndex: -1
+                        property bool dragging: false
+                        property var dragPoints: []
 
-                    function sourcePoints() {
-                        return root.creative.speed && root.creative.speed.points
-                                ? root.creative.speed.points : []
-                    }
+                        function sourcePoints() {
+                            return root.creative.speed && root.creative.speed.points
+                                    ? root.creative.speed.points : []
+                        }
 
-                    function nearest(x, y) {
-                        const list = sourcePoints()
-                        let best = -1
-                        let bestDistance = 14
-                        for (let i = 0; i < list.length; ++i) {
-                            const p = speedCurveCanvas.pointToPixel(list[i])
-                            const dx = p.x - x
-                            const dy = p.y - y
-                            const distance = Math.sqrt(dx * dx + dy * dy)
-                            if (distance < bestDistance) {
-                                bestDistance = distance
-                                best = i
+                        function nearest(x, y) {
+                            const list = sourcePoints()
+                            let best = -1
+                            let bestDistance = 14
+                            for (let i = 0; i < list.length; ++i) {
+                                const p = speedCurveCanvas.pointToPixel(list[i])
+                                const dx = p.x - x
+                                const dy = p.y - y
+                                const distance = Math.sqrt(dx * dx + dy * dy)
+                                if (distance < bestDistance) {
+                                    bestDistance = distance
+                                    best = i
+                                }
                             }
+                            return best
                         }
-                        return best
-                    }
 
-                    onPressed: (mouse) => {
-                        selectedPoint = nearest(mouse.x, mouse.y)
-                        if (selectedPoint >= 0) {
-                            dragIndex = selectedPoint
-                            dragging = true
-                            dragPoints = JSON.parse(JSON.stringify(sourcePoints()))
+                        onPressed: (mouse) => {
+                            selectedPoint = nearest(mouse.x, mouse.y)
+                            if (selectedPoint >= 0) {
+                                dragIndex = selectedPoint
+                                dragging = true
+                                dragPoints = JSON.parse(JSON.stringify(sourcePoints()))
+                            }
+                            speedCurveCanvas.requestPaint()
                         }
-                        speedCurveCanvas.requestPaint()
-                    }
 
-                    onPositionChanged: (mouse) => {
-                        if (!dragging || dragIndex < 0 || dragIndex >= dragPoints.length)
-                            return
-                        const list = dragPoints.slice()
-                        list[dragIndex] = {
-                            time: Math.max(0, Math.min(1, mouse.x / speedCurveCanvas.width)),
-                            speed: Math.max(0.05, Math.min(8.0,
-                                0.05 + (1.0 - mouse.y / speedCurveCanvas.height) * 7.95)),
-                            interpolation: list[dragIndex].interpolation || "linear"
+                        onPositionChanged: (mouse) => {
+                            if (!dragging || dragIndex < 0 || dragIndex >= dragPoints.length)
+                                return
+                            const list = dragPoints.slice()
+                            list[dragIndex] = {
+                                time: Math.max(0, Math.min(1, mouse.x / speedCurveCanvas.width)),
+                                speed: Math.max(0.05, Math.min(8.0,
+                                    0.05 + (1.0 - mouse.y / speedCurveCanvas.height) * 7.95)),
+                                interpolation: list[dragIndex].interpolation || "linear"
+                            }
+                            dragPoints = list
+                            speedCurveCanvas.requestPaint()
                         }
-                        dragPoints = list
-                        speedCurveCanvas.requestPaint()
-                    }
 
-                    onReleased: {
-                        if (dragging && dragPoints.length > 0 && root.hasClip)
-                            App.setClipSpeedCurvePoints(root.clipInfo.clipId, dragPoints,
-                                                        reverseSwitch.checked)
-                        dragging = false
-                        dragIndex = -1
+                        onReleased: {
+                            if (dragging && dragPoints.length > 0 && root.hasClip)
+                                App.setClipSpeedCurvePoints(root.clipInfo.clipId, dragPoints,
+                                                            reverseSwitch.checked)
+                            dragging = false
+                            dragIndex = -1
+                        }
+                    }
                     }
                 }
 
@@ -2518,20 +2518,19 @@ Rectangle {
                             ctx.stroke()
                         }
                     }
-                }
-
-                MouseArea {
-                    anchors.fill: keyCanvas
-                    onClicked: (mouse) => {
-                        if (!root.hasClip)
-                            return
-                        const duration = Math.max(1, root.clipInfo.durationFrames || 1)
-                        const frame = Math.max(0, Math.min(duration,
-                                                          mouse.x / keyCanvas.width * duration))
-                        const key = root.selectNearestKey(frame)
-                        if (key)
-                            root.seekToLocalFrame(key.frame)
-                        keyCanvas.requestPaint()
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: (mouse) => {
+                            if (!root.hasClip)
+                                return
+                            const duration = Math.max(1, root.clipInfo.durationFrames || 1)
+                            const frame = Math.max(0, Math.min(duration,
+                                                              mouse.x / keyCanvas.width * duration))
+                            const key = root.selectNearestKey(frame)
+                            if (key)
+                                root.seekToLocalFrame(key.frame)
+                            keyCanvas.requestPaint()
+                        }
                     }
                 }
 
