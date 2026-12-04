@@ -149,8 +149,10 @@ BeatAnalysis BeatAnalyzer::analyze(const QString &filePath, double sensitivity, 
             }
             const int capacity = static_cast<int>(converted.size());
             uint8_t *outPlanes[1] = {reinterpret_cast<uint8_t *>(converted.data())};
-            const int written = swr_convert(resampler.get(), outPlanes, capacity, frame->data,
-                                            frame->nb_samples);
+            const int written =
+                swr_convert(resampler.get(), outPlanes, capacity,
+                            const_cast<const uint8_t **>(frame->data),
+                            frame->nb_samples);
             if (written > 0) {
                 mono.insert(mono.end(), converted.begin(), converted.begin() + written);
             }

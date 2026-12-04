@@ -43,12 +43,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install Qt 6.8
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          archives: 'qtbase qtdeclarative qtsvg qttools'
+          cache: true
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             build-essential cmake ninja-build pkg-config \
-            qt6-base-dev qt6-declarative-dev qt6-base-dev-tools \
             libavformat-dev libavcodec-dev libavutil-dev \
             libswscale-dev libswresample-dev libasound2-dev \
             patchelf desktop-file-utils wget file

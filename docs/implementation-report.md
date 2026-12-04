@@ -939,6 +939,14 @@ open source; that is what the separate commercial license is for.
 - Both packaging scripts read `VEYRA_APPDIR` instead of `APPDIR`; AppImage
   runtimes export `APPDIR`, which would otherwise point the build at the
   runtime mount point.
+- The release workflow builds the AppImage on Ubuntu 24.04 with Qt 6.8.3 from
+  `install-qt-action`, keeping the glibc 2.39 baseline while satisfying the
+  project's Qt 6.5 requirement (Ubuntu 24.04's own Qt is 6.4 and lacks
+  `QtQuick.Effects`). `build-appimage.sh` honours `QT_ROOT_DIR` for CMake and
+  `qmake`.
+- `BeatAnalyzer.cpp` now casts the decoded frame planes to `const uint8_t **`
+  for `swr_convert`, matching FFmpeg 6.1's signature and keeping the build
+  portable across FFmpeg 6 and 9.
 
 ## Boundaries
 

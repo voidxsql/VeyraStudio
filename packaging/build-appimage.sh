@@ -62,9 +62,15 @@ download() {
 
 if [ "$DO_BUILD" -eq 1 ]; then
     say "Configuring a Release build"
+    CMAKE_ARGS=()
+    # install-qt-action and similar setups expose a standalone Qt tree here.
+    if [ -n "${QT_ROOT_DIR:-}" ]; then
+        CMAKE_ARGS+=("-DCMAKE_PREFIX_PATH=$QT_ROOT_DIR")
+    fi
     cmake -S "$ROOT" -B "$BUILD_DIR" -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
-        -DBUILD_TESTING=OFF
+        -DBUILD_TESTING=OFF \
+        "${CMAKE_ARGS[@]}"
     say "Building"
     cmake --build "$BUILD_DIR" --parallel "$(nproc 2>/dev/null || echo 2)"
 fi
@@ -92,7 +98,11 @@ export QML_SOURCES_PATHS="$ROOT/src/ui"
 # AppImage is slightly larger but stays valid on every distribution.
 export NO_STRIP="${NO_STRIP:-1}"
 if [ -z "${QMAKE:-}" ]; then
-    for candidate in qmake6 qmake-qt6 /usr/lib64/qt6/bin/qmake6 /usr/lib/qt6/bin/qmake6; do
+    candidates=(qmake6 qmake-qt6 /usr/lib64/qt6/bin/qmake6 /usr/lib/qt6/bin/qmake6 qmake)
+    if [ -n "${QT_ROOT_DIR:-}" ]; then
+        candidates=("$QT_ROOT_DIR/bin/qmake6" "$QT_ROOT_DIR/bin/qmake" "${candidates[@]}")
+    fi
+    for candidate in "${candidates[@]}"; do
         if command -v "$candidate" >/dev/null 2>&1 || [ -x "$candidate" ]; then
             QMAKE="$candidate"
             break
