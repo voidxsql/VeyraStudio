@@ -24,9 +24,12 @@ On Debian/Ubuntu the QML modules are split into separate packages:
 ```sh
 sudo apt install build-essential cmake ninja-build pkg-config \
     qt6-base-dev qt6-declarative-dev \
+    qml6-module-qtqml qml6-module-qtqml-models \
+    qml6-module-qtqml-workerscript \
     qml6-module-qtquick qml6-module-qtquick-controls \
     qml6-module-qtquick-dialogs qml6-module-qtquick-layouts \
-    qml6-module-qtquick-templates qml6-module-qtquick-window \
+    qml6-module-qtquick-shapes qml6-module-qtquick-templates \
+    qml6-module-qtquick-window \
     qml6-module-qt5compat-graphicaleffects \
     libavformat-dev libavcodec-dev libavutil-dev \
     libswscale-dev libswresample-dev libasound2-dev
