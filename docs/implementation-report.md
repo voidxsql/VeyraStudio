@@ -623,8 +623,9 @@ through the same controller/timeline commands as the toolbar.
 `SettingsService` exposes nine themes: `dark`, `midnight`, `pink-light`,
 `pink-dark`, `blue-light`, `blue-dark`, `red-light`, `red-dark` and
 `green-dark`. `Theme.qml` selects an accent family and a light/dark neutral
-palette. The SVG icons are tinted at runtime with a `MultiEffect` colourisation
-driven by the new `Theme.iconColor` token, so the previously white icons remain
+palette. The SVG icons are tinted at runtime with a `ColorOverlay` from the
+Qt5Compat GraphicalEffects module, driven by the new `Theme.iconColor` token,
+so the previously white icons remain
 visible on light surfaces; icons on accent-filled buttons and the preview play
 button explicitly use `Theme.textOnAccent`.
 
@@ -939,11 +940,12 @@ open source; that is what the separate commercial license is for.
 - Both packaging scripts read `VEYRA_APPDIR` instead of `APPDIR`; AppImage
   runtimes export `APPDIR`, which would otherwise point the build at the
   runtime mount point.
-- The release workflow builds the AppImage on Ubuntu 24.04 with Qt 6.8.3 from
-  `install-qt-action`, keeping the glibc 2.39 baseline while satisfying the
-  project's Qt 6.5 requirement (Ubuntu 24.04's own Qt is 6.4 and lacks
-  `QtQuick.Effects`). `build-appimage.sh` honours `QT_ROOT_DIR` for CMake and
-  `qmake`.
+- The release workflow builds the AppImage on Ubuntu 24.04 with its Qt 6.4
+  packages, keeping the glibc 2.39 baseline. The only Qt 6.5-only feature,
+  `QtQuick.Effects`/`MultiEffect`, was replaced with `ColorOverlay` from the
+  Qt5Compat GraphicalEffects module; the RPM declares `qt6-qt5compat` and the
+  AppImage bundles the module. `build-appimage.sh` still honours `QT_ROOT_DIR`
+  for CMake and `qmake` when a standalone Qt tree is used.
 - `BeatAnalyzer.cpp` now casts the decoded frame planes to `const uint8_t **`
   for `swr_convert`, matching FFmpeg 6.1's signature and keeping the build
   portable across FFmpeg 6 and 9.

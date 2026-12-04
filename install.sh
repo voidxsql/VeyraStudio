@@ -187,7 +187,7 @@ install_dependencies() {
             fi
             local packages=(
                 cmake ninja-build gcc-c++ pkgconf-pkg-config
-                qt6-qtbase-devel qt6-qtdeclarative-devel
+                qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qt5compat
                 "$ffmpeg_dev" alsa-lib-devel desktop-file-utils
             )
             if dnf_has_package qt6-qtquickcontrols2-devel; then
@@ -202,6 +202,10 @@ install_dependencies() {
             local packages=(
                 build-essential cmake ninja-build pkg-config
                 qt6-base-dev qt6-declarative-dev
+                qml6-module-qtquick qml6-module-qtquick-controls
+                qml6-module-qtquick-dialogs qml6-module-qtquick-layouts
+                qml6-module-qtquick-templates qml6-module-qtquick-window
+                qml6-module-qt5compat-graphicaleffects
                 libavformat-dev libavcodec-dev libavutil-dev
                 libswscale-dev libswresample-dev libasound2-dev
                 desktop-file-utils
@@ -215,7 +219,7 @@ install_dependencies() {
             say "Installing dependencies with pacman"
             run_root pacman -Sy --needed --noconfirm \
                 base-devel cmake ninja pkgconf \
-                qt6-base qt6-declarative \
+                qt6-base qt6-declarative qt6-5compat \
                 ffmpeg alsa-lib desktop-file-utils
             if pacman_has_package qt6-quickcontrols2; then
                 run_root pacman -S --needed --noconfirm qt6-quickcontrols2
@@ -225,7 +229,7 @@ install_dependencies() {
             say "Installing dependencies with zypper"
             local packages=(
                 cmake ninja gcc-c++ pkg-config
-                qt6-base-devel qt6-declarative-devel
+                qt6-base-devel qt6-declarative-devel qt6-qt5compat
                 ffmpeg-devel alsa-devel desktop-file-utils
             )
             if zypper_has_package qt6-quickcontrols2-devel; then

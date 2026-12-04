@@ -368,7 +368,8 @@ submenus are separate menus positioned beside the parent item.
 
 The UI uses bundled Inter and JetBrains Mono fonts from `resources/fonts`, and
 all icons are original SVG assets in `resources/icons`. `Icon` tints the
-monochrome SVGs at runtime with `Theme.iconColor` (via `MultiEffect`), so the
+monochrome SVGs at runtime with `Theme.iconColor` (via `ColorOverlay` from
+Qt5Compat), so the
 same assets are legible on both light and dark surfaces; icons placed on
 accent-filled controls use `Theme.textOnAccent`.
 

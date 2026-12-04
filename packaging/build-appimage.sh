@@ -141,6 +141,23 @@ cp "$ROOT/resources/icons/veyra-studio.svg" "$ICON_STAGE/com.veyra.Studio.svg"
     --desktop-file "$ROOT/packaging/com.veyra.Studio.desktop" \
     --icon-file "$ICON_STAGE/com.veyra.Studio.svg"
 
+# linuxdeploy normally makes AppRun a symlink to the binary. The dynamic
+# loader then resolves $ORIGIN against the symlink in the AppDir root, so the
+# binary's "$ORIGIN/../lib" runpath misses usr/lib and dependencies such as
+# libbz2 fail on distributions with a different system SONAME. Use a launcher
+# that sets the bundled paths explicitly instead.
+rm -f "$APPDIR/AppRun"
+cat > "$APPDIR/AppRun" <<'EOF'
+#!/bin/sh
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export QT_PLUGIN_PATH="$HERE/usr/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+export QT_QPA_PLATFORM_PLUGIN_PATH="$HERE/usr/plugins/platforms"
+export QML2_IMPORT_PATH="$HERE/usr/qml${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
+exec "$HERE/usr/bin/veyra-studio" "$@"
+EOF
+chmod +x "$APPDIR/AppRun"
+
 # linuxdeploy may treat distribution FFmpeg libraries as system libraries.
 # Copy any libav/libsw library the binary still resolves dynamically so the
 # AppImage does not depend on the host's FFmpeg ABI.

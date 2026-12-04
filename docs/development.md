@@ -2,8 +2,9 @@
 
 ## Prerequisites
 
-Veyra Studio requires a C++20 compiler, CMake 3.21+, Ninja, Qt 6.5+ (Core, Gui,
-Qml, Quick, Quick Controls 2, Concurrent, Test), and FFmpeg development headers
+Veyra Studio requires a C++20 compiler, CMake 3.21+, Ninja, Qt 6.4+ (Core, Gui,
+Qml, Quick, Quick Controls 2, Concurrent, Test, plus the Qt5Compat
+GraphicalEffects QML module), and FFmpeg development headers
 for libavformat, libavcodec, libavutil, libswscale, and libswresample. Audio
 output uses the ALSA runtime library, loaded dynamically, so ALSA development
 headers are not required.
@@ -12,11 +13,24 @@ Fedora package names vary by release; the usual set is:
 
 ```sh
 sudo dnf install cmake ninja-build gcc-c++ pkgconf-pkg-config \
-    qt6-qtbase-devel qt6-qtdeclarative-devel \
+    qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qt5compat \
     ffmpeg-free-devel alsa-lib-devel
 ```
 
 `ffmpeg-devel` from RPM Fusion is equivalent if that repository is enabled.
+
+On Debian/Ubuntu the QML modules are split into separate packages:
+
+```sh
+sudo apt install build-essential cmake ninja-build pkg-config \
+    qt6-base-dev qt6-declarative-dev \
+    qml6-module-qtquick qml6-module-qtquick-controls \
+    qml6-module-qtquick-dialogs qml6-module-qtquick-layouts \
+    qml6-module-qtquick-templates qml6-module-qtquick-window \
+    qml6-module-qt5compat-graphicaleffects \
+    libavformat-dev libavcodec-dev libavutil-dev \
+    libswscale-dev libswresample-dev libasound2-dev
+```
 
 Qt Quick Dialogs ships with the Qt Quick modules already required by the build.
 If `find_package(Qt6 ... QuickControls2)` fails, confirm that the Quick Controls

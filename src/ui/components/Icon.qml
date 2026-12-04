@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Effects
+import Qt5Compat.GraphicalEffects
 import "../theme"
 
 Item {
@@ -28,12 +28,11 @@ Item {
         Accessible.ignored: true
     }
 
-    MultiEffect {
+    ColorOverlay {
         anchors.fill: parent
         source: iconImage
         visible: iconImage.status === Image.Ready
         opacity: root.iconOpacity
-        colorization: 1.0
-        colorizationColor: root.color
+        color: root.color
     }
 }

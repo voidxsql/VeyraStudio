@@ -22,6 +22,7 @@ BuildRequires:  desktop-file-utils
 
 Requires:       qt6-qtbase
 Requires:       qt6-qtdeclarative
+Requires:       qt6-qt5compat
 Requires:       alsa-lib
 Requires:       hicolor-icon-theme
 
