@@ -18,7 +18,10 @@ VERSION="$(sed -n 's/^project(VeyraStudio VERSION \([0-9][0-9.]*\).*/\1/p' \
 VERSION="${VERSION:-0.1.0}"
 ARCH="$(uname -m)"
 BUILD_DIR="${BUILD_DIR:-$ROOT/build-release}"
-APPDIR="${APPDIR:-$ROOT/AppDir}"
+# Do not read $APPDIR: AppImage runtimes export it, so a build started from
+# inside an AppImage (for example the editor's own terminal) would use the
+# mount point instead of the project directory.
+APPDIR="${VEYRA_APPDIR:-$ROOT/AppDir}"
 DIST="$ROOT/dist"
 TOOLS="${VEYRA_TOOLS_DIR:-$ROOT/.tools}"
 DO_BUILD=1
@@ -74,6 +77,8 @@ download "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download
     "$TOOLS/linuxdeploy-plugin-qt-x86_64.AppImage"
 download "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage" \
     "$TOOLS/appimagetool-x86_64.AppImage"
+download "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64" \
+    "$TOOLS/runtime-x86_64"
 
 # linuxdeploy looks up the Qt plugin by its short name.
 ln -sf "linuxdeploy-plugin-qt-x86_64.AppImage" "$TOOLS/linuxdeploy-plugin-qt"
@@ -81,6 +86,11 @@ ln -sf "linuxdeploy-plugin-qt-x86_64.AppImage" "$TOOLS/linuxdeploy-plugin-qt"
 export APPIMAGE_EXTRACT_AND_RUN=1
 export PATH="$TOOLS:$PATH"
 export QML_SOURCES_PATHS="$ROOT/src/ui"
+
+# linuxdeploy ships an old binutils whose strip cannot read the SHT_RELR
+# (.relr.dyn) sections emitted by current toolchains. Skip stripping; the
+# AppImage is slightly larger but stays valid on every distribution.
+export NO_STRIP="${NO_STRIP:-1}"
 if [ -z "${QMAKE:-}" ]; then
     for candidate in qmake6 qmake-qt6 /usr/lib64/qt6/bin/qmake6 /usr/lib/qt6/bin/qmake6; do
         if command -v "$candidate" >/dev/null 2>&1 || [ -x "$candidate" ]; then
@@ -94,12 +104,20 @@ export QMAKE
 
 say "Deploying the AppDir"
 rm -rf "$APPDIR"
+
+# The desktop entry declares Icon=com.veyra.Studio, so linuxdeploy must receive
+# an icon with that exact base name; otherwise it cannot create the root icon
+# symlink and aborts after deploying the libraries.
+ICON_STAGE="$(mktemp -d)"
+trap 'rm -rf "$ICON_STAGE"' EXIT
+cp "$ROOT/resources/icons/veyra-studio.svg" "$ICON_STAGE/com.veyra.Studio.svg"
+
 "$TOOLS/linuxdeploy-x86_64.AppImage" \
     --appdir "$APPDIR" \
     --plugin qt \
     --executable "$BUILD_DIR/veyra-studio" \
     --desktop-file "$ROOT/packaging/com.veyra.Studio.desktop" \
-    --icon-file "$ROOT/resources/icons/veyra-studio.svg"
+    --icon-file "$ICON_STAGE/com.veyra.Studio.svg"
 
 # linuxdeploy may treat distribution FFmpeg libraries as system libraries.
 # Copy any libav/libsw library the binary still resolves dynamically so the
@@ -115,11 +133,19 @@ cp "$ROOT/LICENSE" "$ROOT/LICENSE-COMMERCIAL.md" "$ROOT/TRADEMARK.md" \
     "$ROOT/resources/fonts/OFL-Inter.txt" "$ROOT/resources/fonts/OFL-JetBrainsMono.txt" \
     "$APPDIR/usr/share/doc/veyra-studio/"
 
+mkdir -p "$APPDIR/usr/share/metainfo"
+cp "$ROOT/packaging/com.veyra.Studio.metainfo.xml" \
+    "$APPDIR/usr/share/metainfo/com.veyra.Studio.metainfo.xml"
+
 mkdir -p "$DIST"
 OUTPUT="$DIST/VeyraStudio-$VERSION-$ARCH.AppImage"
 say "Packing $OUTPUT"
 rm -f "$OUTPUT"
-ARCH="$ARCH" "$TOOLS/appimagetool-x86_64.AppImage" "$APPDIR" "$OUTPUT"
+# --runtime-file must be absolute: appimagetool resolves it after changing
+# directories. Passing the runtime explicitly also avoids a network fetch.
+ARCH="$ARCH" "$TOOLS/appimagetool-x86_64.AppImage" \
+    --runtime-file "$TOOLS/runtime-x86_64" \
+    "$APPDIR" "$OUTPUT"
 
 say "Done"
 echo "  $OUTPUT"

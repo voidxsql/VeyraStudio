@@ -109,6 +109,16 @@ refuses to build when they differ.
 a tag and publishes them to the GitHub release with a `SHA256SUMS` file.
 `.github/workflows/ci.yml` builds and runs the test suite on every push.
 
+`packaging/Containerfile` defines a reusable Fedora 45 build image with every
+dependency preinstalled. Building the image once is much faster than starting a
+clean container for each artifact:
+
+```sh
+podman build -t veyra-builder:fedora45 -f packaging/Containerfile .
+podman run --rm -v "$PWD:/src:Z" -w /src veyra-builder:fedora45 \
+    ./packaging/build-all.sh
+```
+
 ## QML linting
 
 If `qmllint` is installed, lint the interface sources before committing:

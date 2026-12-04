@@ -1,0 +1,21 @@
+# Reusable Fedora build environment for Veyra Studio release artifacts.
+#
+# Building the image once avoids reinstalling Qt 6, FFmpeg and the toolchain
+# every time an RPM, AppImage or portable bundle is produced:
+#
+#   podman build -t veyra-builder:fedora45 -f packaging/Containerfile .
+#   podman run --rm -v "$PWD:/src:Z" -w /src veyra-builder:fedora45 \
+#       ./packaging/build-appimage.sh
+#
+# The image is intentionally Fedora-based because the RPM is built here too.
+FROM fedora:45
+
+RUN dnf install -y \
+        cmake ninja-build gcc-c++ pkgconf-pkg-config \
+        qt6-qtbase-devel qt6-qtdeclarative-devel \
+        ffmpeg-free ffmpeg-free-devel alsa-lib-devel \
+        rpm-build dnf-plugins-core desktop-file-utils \
+        wget fuse-libs patchelf zstd \
+    && dnf clean all
+
+WORKDIR /src

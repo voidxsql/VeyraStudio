@@ -7,7 +7,7 @@
 # and works from a USB stick or an extracted tarball.
 #
 #   ./packaging/build-portable.sh
-#   APPDIR=/path/to/AppDir ./packaging/build-portable.sh
+#   VEYRA_APPDIR=/path/to/AppDir ./packaging/build-portable.sh
 #
 # Output: dist/VeyraStudio-<version>-linux-<arch>.tar.gz
 # ---------------------------------------------------------------------------
@@ -18,7 +18,9 @@ VERSION="$(sed -n 's/^project(VeyraStudio VERSION \([0-9][0-9.]*\).*/\1/p' \
     "$ROOT/CMakeLists.txt" | head -n1)"
 VERSION="${VERSION:-0.1.0}"
 ARCH="$(uname -m)"
-APPDIR="${APPDIR:-$ROOT/AppDir}"
+# Do not read $APPDIR: AppImage runtimes export it, so a build started from
+# inside an AppImage would point at the mount point instead of the project.
+APPDIR="${VEYRA_APPDIR:-$ROOT/AppDir}"
 DIST="$ROOT/dist"
 NAME="VeyraStudio-$VERSION-linux-$ARCH"
 

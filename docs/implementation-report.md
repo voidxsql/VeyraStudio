@@ -924,8 +924,21 @@ open source; that is what the separate commercial license is for.
   icon and all licence files.
 - The release build was compiled in a clean Fedora 45 container with
   `ffmpeg-free-devel`.
-- The AppImage/portable tooling was exercised in the same container; the
-  AppImage build requires `qt6-qtbase-devel` for `qmake6`.
+- The AppImage and portable bundle were built from the same release binary and
+  run on a real desktop session:
+  - `VeyraStudio-0.1.0-x86_64.AppImage` (98 MB) started with
+    `APPIMAGE_EXTRACT_AND_RUN=1`, loaded the QML interface and produced a
+    1318x672 screenshot.
+  - `VeyraStudio-0.1.0-linux-x86_64.tar.gz` (106 MB) was extracted outside the
+    project tree and its `veyra-studio` launcher did the same.
+  - `SHA256SUMS` lists all three artifacts.
+- `packaging/build-appimage.sh` passes `NO_STRIP=1` because the binutils bundled
+  in linuxdeploy cannot read `.relr.dyn` sections, names the staged icon after
+  `Icon=com.veyra.Studio`, downloads the AppImage runtime explicitly and passes
+  an absolute `--runtime-file`.
+- Both packaging scripts read `VEYRA_APPDIR` instead of `APPDIR`; AppImage
+  runtimes export `APPDIR`, which would otherwise point the build at the
+  runtime mount point.
 
 ## Boundaries
 
