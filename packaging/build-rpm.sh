@@ -6,6 +6,10 @@
 # rpmbuild tree and runs rpmbuild. It does not modify the repository.
 #
 #   ./packaging/build-rpm.sh
+#   ./packaging/build-rpm.sh --define "_smp_build_nthreads 2"
+#
+# Extra arguments are passed to rpmbuild, which is handy on machines with
+# little memory: the default %_smp_build_nthreads builds one file per CPU.
 #
 # Requirements:
 #   sudo dnf install rpm-build dnf-plugins-core
@@ -54,7 +58,7 @@ tar -C "$TOPDIR/stage" -czf "$TOPDIR/SOURCES/veyra-studio-$VERSION.tar.gz" \
 cp "$SPEC" "$TOPDIR/SPECS/veyra-studio.spec"
 
 say "Running rpmbuild"
-rpmbuild --define "_topdir $TOPDIR" -ba "$TOPDIR/SPECS/veyra-studio.spec"
+rpmbuild --define "_topdir $TOPDIR" "$@" -ba "$TOPDIR/SPECS/veyra-studio.spec"
 
 say "RPMs written under $TOPDIR/RPMS"
 find "$TOPDIR/RPMS" -type f -name '*.rpm' -print
