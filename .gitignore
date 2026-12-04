@@ -24,8 +24,9 @@ compile_commands.json
 
 # Runtime artifacts
 *.log
-core
-core.*
+# Core dumps only; do not ignore source directories named "core".
+/core
+core.[0-9]*
 
 # OS
 .DS_Store
