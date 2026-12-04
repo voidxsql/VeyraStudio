@@ -1,0 +1,105 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (for example v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  rpm:
+    name: Fedora RPM
+    runs-on: ubuntu-latest
+    container: fedora:45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install RPM tooling and build dependencies
+        run: |
+          dnf install -y rpm-build dnf-plugins-core
+          dnf builddep -y packaging/veyra-studio.spec
+
+      - name: Build RPM
+        run: ./packaging/build-rpm.sh
+
+      - name: Upload RPM
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: build-rpm/RPMS/x86_64/veyra-studio-[0-9]*.rpm
+          if-no-files-found: error
+
+  appimage:
+    name: AppImage and portable bundle
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config \
+            qt6-base-dev qt6-declarative-dev qt6-base-dev-tools \
+            libavformat-dev libavcodec-dev libavutil-dev \
+            libswscale-dev libswresample-dev libasound2-dev \
+            patchelf desktop-file-utils wget file
+
+      - name: Build AppImage
+        run: ./packaging/build-appimage.sh
+
+      - name: Build portable bundle
+        run: ./packaging/build-portable.sh
+
+      - name: Upload AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: dist/*.AppImage
+          if-no-files-found: error
+
+      - name: Upload portable bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [rpm, appimage]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Generate checksums
+        run: |
+          cd artifacts
+          find . -type f \( -name '*.rpm' -o -name '*.AppImage' -o -name '*.tar.gz' \) \
+            -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Veyra Studio ${{ github.event.inputs.tag || github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            artifacts/**/*.rpm
+            artifacts/**/*.AppImage
+            artifacts/**/*.tar.gz
+            artifacts/SHA256SUMS

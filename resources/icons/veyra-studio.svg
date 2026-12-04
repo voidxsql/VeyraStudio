@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="24" y1="16" x2="236" y2="244" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#191722"/>
+      <stop offset="1" stop-color="#09090E"/>
+    </linearGradient>
+    <linearGradient id="v" x1="70" y1="60" x2="186" y2="200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D8CCFF"/>
+      <stop offset="0.45" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.34" r="0.66">
+      <stop stop-color="#8B5CF6" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="8" y1="8" x2="248" y2="248" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3C3550"/>
+      <stop offset="1" stop-color="#17141F"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="58" fill="url(#bg)" stroke="url(#edge)" stroke-width="2"/>
+  <circle cx="128" cy="116" r="96" fill="url(#glow)"/>
+  <path d="M59 62H99L128 155L157 62H197L148 198H108L59 62Z" fill="url(#v)"/>
+  <path d="M157 62H197L148 198H108L128 155L157 62Z" fill="#5B21B6" opacity="0.34"/>
+  <path d="M99 62H128L148 130L128 155L99 62Z" fill="#FFFFFF" opacity="0.10"/>
+</svg>

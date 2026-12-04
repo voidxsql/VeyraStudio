@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.veyra.Studio</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <name>Veyra Studio</name>
+  <summary>Native video editor for Linux</summary>
+
+  <developer id="com.veyra.Studio">
+    <name>Veyra Studio contributors</name>
+  </developer>
+
+  <description>
+    <p>
+      Veyra Studio is a native video editor for Linux built with C++20, Qt 6 and
+      FFmpeg. It targets Wayland sessions and is designed to run comfortably on
+      modest hardware.
+    </p>
+    <p>It provides:</p>
+    <ul>
+      <li>A multitrack timeline with trim, split, ripple delete, snapping and undo/redo</li>
+      <li>Real playback and FFmpeg export from the same render plan</li>
+      <li>55 effects, 20 transitions, text, masks, speed curves and creative presets</li>
+      <li>Direct text and transform manipulation on the preview canvas</li>
+      <li>Audio fades, noise reduction, per-clip volume and a local music library</li>
+      <li>Automatic captions with a local Whisper engine, plus SubRip import/export</li>
+      <li>Platform export presets for YouTube, TikTok and Instagram</li>
+      <li>Nine themes and a Portuguese (Brazil) / English interface</li>
+    </ul>
+    <p>
+      Media is decoded locally with FFmpeg. Projects use the versioned
+      <code>.veyra</code> JSON format and keep non-destructive references to the
+      original files.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">com.veyra.Studio.desktop</launchable>
+  <provides>
+    <binary>veyra-studio</binary>
+  </provides>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>Graphics</category>
+  </categories>
+
+  <url type="homepage">https://veyra.studio</url>
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.1.0" date="2026-12-03">
+      <description>
+        <p>First packaged editing and export release with captions, audio
+        cleanup, music library and platform export presets.</p>
+      </description>
+    </release>
+  </releases>
+</component>

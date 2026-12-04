@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# ---------------------------------------------------------------------------
+# Build a self-contained Linux AppImage for Veyra Studio.
+#
+# It builds a Release binary, deploys Qt, QML modules and FFmpeg with
+# linuxdeploy, then packs the AppDir with appimagetool.
+#
+#   ./packaging/build-appimage.sh
+#   ./packaging/build-appimage.sh --no-build
+#
+# The resulting file is written to dist/VeyraStudio-<version>-<arch>.AppImage.
+# ---------------------------------------------------------------------------
+set -euo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+VERSION="$(sed -n 's/^project(VeyraStudio VERSION \([0-9][0-9.]*\).*/\1/p' \
+    "$ROOT/CMakeLists.txt" | head -n1)"
+VERSION="${VERSION:-0.1.0}"
+ARCH="$(uname -m)"
+BUILD_DIR="${BUILD_DIR:-$ROOT/build-release}"
+APPDIR="${APPDIR:-$ROOT/AppDir}"
+DIST="$ROOT/dist"
+TOOLS="${VEYRA_TOOLS_DIR:-$ROOT/.tools}"
+DO_BUILD=1
+
+for arg in "$@"; do
+    case "$arg" in
+        --no-build) DO_BUILD=0 ;;
+        -h|--help)
+            sed -n '2,15p' "$0"
+            exit 0
+            ;;
+        *)
+            echo "unknown option: $arg" >&2
+            exit 1
+            ;;
+    esac
+done
+
+say() { printf '\033[1;35m==>\033[0m %s\n' "$*"; }
+die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+
+download() {
+    local url="$1" output="$2"
+    if [ -x "$output" ]; then
+        return
+    fi
+    mkdir -p "$(dirname "$output")"
+    say "Downloading $(basename "$output")"
+    if command -v curl >/dev/null 2>&1; then
+        curl -fL --retry 3 -o "$output" "$url"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q -O "$output" "$url"
+    else
+        die "curl or wget is required to download AppImage tooling"
+    fi
+    chmod +x "$output"
+}
+
+if [ "$DO_BUILD" -eq 1 ]; then
+    say "Configuring a Release build"
+    cmake -S "$ROOT" -B "$BUILD_DIR" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DBUILD_TESTING=OFF
+    say "Building"
+    cmake --build "$BUILD_DIR" --parallel "$(nproc 2>/dev/null || echo 2)"
+fi
+
+[ -x "$BUILD_DIR/veyra-studio" ] || die "binary not found: $BUILD_DIR/veyra-studio"
+
+download "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage" \
+    "$TOOLS/linuxdeploy-x86_64.AppImage"
+download "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage" \
+    "$TOOLS/linuxdeploy-plugin-qt-x86_64.AppImage"
+download "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage" \
+    "$TOOLS/appimagetool-x86_64.AppImage"
+
+# linuxdeploy looks up the Qt plugin by its short name.
+ln -sf "linuxdeploy-plugin-qt-x86_64.AppImage" "$TOOLS/linuxdeploy-plugin-qt"
+
+export APPIMAGE_EXTRACT_AND_RUN=1
+export PATH="$TOOLS:$PATH"
+export QML_SOURCES_PATHS="$ROOT/src/ui"
+if [ -z "${QMAKE:-}" ]; then
+    for candidate in qmake6 qmake-qt6 /usr/lib64/qt6/bin/qmake6 /usr/lib/qt6/bin/qmake6; do
+        if command -v "$candidate" >/dev/null 2>&1 || [ -x "$candidate" ]; then
+            QMAKE="$candidate"
+            break
+        fi
+    done
+fi
+[ -n "${QMAKE:-}" ] || die "qmake6 was not found; install the Qt 6 development package"
+export QMAKE
+
+say "Deploying the AppDir"
+rm -rf "$APPDIR"
+"$TOOLS/linuxdeploy-x86_64.AppImage" \
+    --appdir "$APPDIR" \
+    --plugin qt \
+    --executable "$BUILD_DIR/veyra-studio" \
+    --desktop-file "$ROOT/packaging/com.veyra.Studio.desktop" \
+    --icon-file "$ROOT/resources/icons/veyra-studio.svg"
+
+# linuxdeploy may treat distribution FFmpeg libraries as system libraries.
+# Copy any libav/libsw library the binary still resolves dynamically so the
+# AppImage does not depend on the host's FFmpeg ABI.
+mkdir -p "$APPDIR/usr/lib"
+while read -r library; do
+    [ -n "$library" ] && [ -f "$library" ] || continue
+    cp -L "$library" "$APPDIR/usr/lib/"
+done < <(ldd "$BUILD_DIR/veyra-studio" | awk '/=>/ && $3 ~ /lib(av|sw)/ {print $3}')
+
+mkdir -p "$APPDIR/usr/share/doc/veyra-studio"
+cp "$ROOT/LICENSE" "$ROOT/LICENSE-COMMERCIAL.md" "$ROOT/TRADEMARK.md" \
+    "$ROOT/resources/fonts/OFL-Inter.txt" "$ROOT/resources/fonts/OFL-JetBrainsMono.txt" \
+    "$APPDIR/usr/share/doc/veyra-studio/"
+
+mkdir -p "$DIST"
+OUTPUT="$DIST/VeyraStudio-$VERSION-$ARCH.AppImage"
+say "Packing $OUTPUT"
+rm -f "$OUTPUT"
+ARCH="$ARCH" "$TOOLS/appimagetool-x86_64.AppImage" "$APPDIR" "$OUTPUT"
+
+say "Done"
+echo "  $OUTPUT"

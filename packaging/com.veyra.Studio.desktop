@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Veyra Studio
+GenericName=Video Editor
+Comment=Native video editor for Linux
+Exec=veyra-studio %F
+Icon=com.veyra.Studio
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=video;editor;timeline;media;veyra;
+StartupNotify=true
+StartupWMClass=com.veyra.Studio
