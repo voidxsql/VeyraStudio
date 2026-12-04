@@ -1031,7 +1031,7 @@ Rectangle {
                                     ? Qt.rgba(0.98, 0.72, 0.25, 1) : Qt.rgba(0.36, 0.78, 0.98, 1)
                             ctx.fill()
                         }
-
+                    }
                     MouseArea {
                         id: speedCurveMouse
                         anchors.fill: parent
@@ -1094,7 +1094,6 @@ Rectangle {
                             dragging = false
                             dragIndex = -1
                         }
-                    }
                     }
                 }
 

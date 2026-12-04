@@ -42,6 +42,9 @@ tar -C "$ROOT" \
     --exclude=./build \
     --exclude=./build-* \
     --exclude=./build-rpm \
+    --exclude=./AppDir \
+    --exclude=./dist \
+    --exclude=./.tools \
     --exclude=./*.log \
     --exclude=./.cache \
     -cf - . | tar -C "$STAGE" -xf -
