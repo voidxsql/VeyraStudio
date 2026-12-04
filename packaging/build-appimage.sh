@@ -158,6 +158,16 @@ exec "$HERE/usr/bin/veyra-studio" "$@"
 EOF
 chmod +x "$APPDIR/AppRun"
 
+# Qt's SVG image plugin is only loaded at runtime through the image format
+# factory, so deployment tools regularly skip it. Copy it explicitly when the
+# build host provides it; otherwise every bundled icon renders as nothing.
+QT_PLUGINS_DIR="$("$QMAKE" -query QT_INSTALL_PLUGINS 2>/dev/null || true)"
+if [ -n "$QT_PLUGINS_DIR" ] && [ -f "$QT_PLUGINS_DIR/imageformats/libqsvg.so" ]; then
+    mkdir -p "$APPDIR/usr/plugins/imageformats"
+    cp -L "$QT_PLUGINS_DIR/imageformats/libqsvg.so" \
+        "$APPDIR/usr/plugins/imageformats/"
+fi
+
 # linuxdeploy may treat distribution FFmpeg libraries as system libraries.
 # Copy any libav/libsw library the binary still resolves dynamically so the
 # AppImage does not depend on the host's FFmpeg ABI.

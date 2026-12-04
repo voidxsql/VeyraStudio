@@ -18,6 +18,7 @@ jobs:
           dnf install -y \
             cmake ninja-build gcc-c++ pkgconf-pkg-config \
             qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qt5compat \
+            qt6-qtsvg-devel \
             ffmpeg-free ffmpeg-free-devel alsa-lib-devel
 
       - name: Configure

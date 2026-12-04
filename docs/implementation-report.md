@@ -949,6 +949,11 @@ open source; that is what the separate commercial license is for.
 - `BeatAnalyzer.cpp` now casts the decoded frame planes to `const uint8_t **`
   for `swr_convert`, matching FFmpeg 6.1's signature and keeping the build
   portable across FFmpeg 6 and 9.
+- The interface renders its icons with Qt's SVG image plugin. The executable
+  links `Qt6::Svg` and `build-appimage.sh` copies `imageformats/libqsvg.so`
+  into the bundle, because deployment tools only ship plugins that are linked
+  or discovered explicitly and every icon was blank without it. The RPM and
+  the source install list the matching `qt6-qtsvg`/`libqt6svg6` packages.
 
 ## Boundaries
 

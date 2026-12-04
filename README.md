@@ -129,7 +129,7 @@ Whisper installation and model; Veyra does not bundle or download models, and
 - Fedora Linux (or a compatible distribution) on Wayland
 - CMake 3.21+ and Ninja
 - A C++20 compiler
-- Qt 6.4+ with Quick, Quick Controls 2, Dialogs, Test and Qt5Compat
+- Qt 6.4+ with Quick, Quick Controls 2, Dialogs, SVG, Test and Qt5Compat
 - FFmpeg development headers for libavformat, libavcodec, libavutil,
   libswscale, and libswresample
 - ALSA runtime (`libasound.so.2`) for audio output

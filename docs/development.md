@@ -3,7 +3,7 @@
 ## Prerequisites
 
 Veyra Studio requires a C++20 compiler, CMake 3.21+, Ninja, Qt 6.4+ (Core, Gui,
-Qml, Quick, Quick Controls 2, Concurrent, Test, plus the Qt5Compat
+Qml, Quick, Quick Controls 2, Concurrent, Test, SVG, plus the Qt5Compat
 GraphicalEffects QML module), and FFmpeg development headers
 for libavformat, libavcodec, libavutil, libswscale, and libswresample. Audio
 output uses the ALSA runtime library, loaded dynamically, so ALSA development
@@ -14,6 +14,7 @@ Fedora package names vary by release; the usual set is:
 ```sh
 sudo dnf install cmake ninja-build gcc-c++ pkgconf-pkg-config \
     qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qt5compat \
+    qt6-qtsvg-devel \
     ffmpeg-free-devel alsa-lib-devel
 ```
 
@@ -23,7 +24,7 @@ On Debian/Ubuntu the QML modules are split into separate packages:
 
 ```sh
 sudo apt install build-essential cmake ninja-build pkg-config \
-    qt6-base-dev qt6-declarative-dev \
+    qt6-base-dev qt6-declarative-dev libqt6svg6-dev \
     qml6-module-qtqml qml6-module-qtqml-models \
     qml6-module-qtqml-workerscript \
     qml6-module-qtquick qml6-module-qtquick-controls \

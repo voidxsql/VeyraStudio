@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Concurrent Test)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Concurrent Test Svg)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
     libavformat
@@ -255,6 +255,10 @@ target_link_libraries(veyra-studio
         Qt6::Qml
         Qt6::Quick
         Qt6::QuickControls2
+        # The interface renders its icons with Qt's SVG image plugin. Linking
+        # QtSvg makes the dependency explicit so deployment tools (linuxdeploy,
+        # rpm) include the plugin instead of leaving every icon blank.
+        Qt6::Svg
 )
 
 # QML source tree is embedded under qrc:/ui/... and assets under qrc:/...

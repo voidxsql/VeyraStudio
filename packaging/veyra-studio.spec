@@ -13,6 +13,7 @@ BuildRequires:  pkgconf-pkg-config
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtdeclarative-devel
 BuildRequires:  qt6-qt5compat
+BuildRequires:  qt6-qtsvg-devel
 BuildRequires:  pkgconfig(libavformat)
 BuildRequires:  pkgconfig(libavcodec)
 BuildRequires:  pkgconfig(libavutil)
@@ -24,6 +25,7 @@ BuildRequires:  desktop-file-utils
 Requires:       qt6-qtbase
 Requires:       qt6-qtdeclarative
 Requires:       qt6-qt5compat
+Requires:       qt6-qtsvg
 Requires:       alsa-lib
 Requires:       hicolor-icon-theme
 
