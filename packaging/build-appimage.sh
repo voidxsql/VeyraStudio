@@ -72,7 +72,19 @@ if [ "$DO_BUILD" -eq 1 ]; then
         -DBUILD_TESTING=OFF \
         "${CMAKE_ARGS[@]}"
     say "Building"
-    cmake --build "$BUILD_DIR" --parallel "$(nproc 2>/dev/null || echo 2)"
+    # C++ template compilation is memory hungry. Cap the job count so a small
+    # machine does not swap itself to a halt; VEYRA_JOBS overrides the cap.
+    JOBS="${VEYRA_JOBS:-$(nproc 2>/dev/null || echo 2)}"
+    if [ -r /proc/meminfo ]; then
+        mem_kb="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)"
+        if [ -n "$mem_kb" ] && [ "$mem_kb" -gt 0 ]; then
+            max_jobs=$((mem_kb / 1500000))
+            [ "$max_jobs" -lt 1 ] && max_jobs=1
+            [ "$max_jobs" -gt 8 ] && max_jobs=8
+            [ "$JOBS" -gt "$max_jobs" ] && JOBS="$max_jobs"
+        fi
+    fi
+    cmake --build "$BUILD_DIR" --parallel "$JOBS"
 fi
 
 [ -x "$BUILD_DIR/veyra-studio" ] || die "binary not found: $BUILD_DIR/veyra-studio"

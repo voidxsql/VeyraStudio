@@ -101,7 +101,9 @@ refuses to build when they differ.
 
 `packaging/build-appimage.sh` builds the release binary, downloads
 `linuxdeploy`/`appimagetool` into `.tools/`, deploys Qt, QML and FFmpeg into an
-`AppDir`, and writes `dist/VeyraStudio-<version>-<arch>.AppImage`.
+`AppDir`, and writes `dist/VeyraStudio-<version>-<arch>.AppImage`. It caps the
+compile job count from the available memory; set `VEYRA_JOBS=2` on a small
+machine to force a lower value.
 `packaging/build-portable.sh` turns the same `AppDir` into a relocatable
 `dist/VeyraStudio-<version>-linux-<arch>.tar.gz` with a launcher script.
 
